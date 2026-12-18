@@ -4,7 +4,8 @@ version = "1.0.0"
 description = "Idle and incremental game systems, offline progression, and production multipliers"
 author = "Zan Team"
 license = "MIT"
+capabilities = ["Clipboard", "File", "Native", "Process", "Registry"]
 
 [dependencies]
-Zan.Game = "^1.0.0"
-Zan.Gui = "^1.0.0"
+Zan.Game = { version = "^1.0.0", source = "github:joyspinch/zan-game#main" }
+Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
