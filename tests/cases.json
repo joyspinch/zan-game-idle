@@ -1,0 +1,12 @@
+{
+  "game_idle": {
+    "arc": true,
+    "out": "tests/conformance/game_idle.out",
+    "src": "tests/conformance/game_idle.zan"
+  },
+  "idle_state": {
+    "arc": true,
+    "out": "tests/conformance/idle_state.out",
+    "src": "tests/conformance/idle_state.zan"
+  }
+}
