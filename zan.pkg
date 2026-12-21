@@ -3,7 +3,7 @@ namespace_root = "Zan.Game.Idle"
 version = "1.0.0"
 description = "Idle and incremental game systems, offline progression, and production multipliers"
 author = "Zan Team"
-license = "MIT"
+license = "LicenseRef-Zan-MIT-Custom"
 capabilities = ["File", "Native"]
 
 [dependencies]
