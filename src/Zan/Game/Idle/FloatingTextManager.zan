@@ -1,8 +1,12 @@
 using System;
-using Zan.Gui;
 using Zan.Game.Core;
 
 namespace Zan.Game.Idle;
+
+// GUI-agnostic 文本绘制接口（解耦 Zan.Gui，适配任意渲染后端）。
+public interface IFloatingTextDrawer {
+    void DrawText(int x, int y, string text, int argbColor, int fontSize);
+}
 
 // 放置游戏/ARPG 高性能飘字管理器（零 GC 对象池）。
 // 支持伤害跳字、暴击金黄放大、金币产出喷涌与经验获取飘字。
@@ -39,17 +43,20 @@ public class FloatingTextManager {
         }
     }
 
-    private static string[] s_intStrs;
+    private static string?[]? s_intStrs = null;
     public static string GetIntString(long amount) {
         if (amount >= 0 && amount < 1024) {
             int idx = (int)amount;
-            if (s_intStrs == null) {
-                s_intStrs = new string[1024];
+            string?[]? cache = s_intStrs;
+            if (cache == null) {
+                cache = new string?[1024];
+                s_intStrs = cache;
             }
-            string cached = s_intStrs[idx];
+            string? cached = cache[idx];
             if (cached == null) {
-                cached = amount.ToString();
-                s_intStrs[idx] = cached;
+                string created = amount.ToString();
+                cache[idx] = created;
+                return created;
             }
             return cached;
         }
@@ -79,13 +86,12 @@ public class FloatingTextManager {
             activeList[activeCount] = slot;
             activeCount = activeCount + 1;
         } else if (activeCount > 0) {
-            // 若满，O(1) 轮询覆盖槽位，消除 O(maxCount) 搬移
             int idx = this.overwriteCursor;
             if (idx >= activeCount) { idx = 0; }
             slot = activeList[idx];
             this.overwriteCursor = (idx + 1) % activeCount;
         }
-        if (slot >= 0 && slot < maxCount && pool[slot] != null) {
+        if (slot >= 0 && slot < maxCount) {
             pool[slot].Spawn(x, y, text, color, scale, isCrit, duration);
         }
     }
@@ -96,7 +102,7 @@ public class FloatingTextManager {
         while (i < activeCount) {
             int slot = activeList[i];
             FloatingTextItem item = pool[slot];
-            if (item != null && item.Active) {
+            if (item.Active) {
                 item.Update(dt);
                 if (!item.Active) {
                     freeStack[freeTop] = slot;
@@ -115,13 +121,13 @@ public class FloatingTextManager {
         }
     }
 
-    // 极速渲染所有活跃跳字（仅扫描 activeList，无空转开销）。
-    public void Render(Canvas c, Camera2D cam) {
-        if (c == null) { return; }
+    // 遍历所有活跃跳字并交给任意渲染后端绘制（零 GUI 依赖）。
+    public void Render(IFloatingTextDrawer? drawer, Camera2D? cam) {
+        if (drawer == null) { return; }
         for (int i = 0; i < activeCount; i = i + 1) {
             int slot = activeList[i];
             FloatingTextItem item = pool[slot];
-            if (item != null && item.Active) {
+            if (item.Active) {
                 int alpha = (int)(item.Alpha * 255.0);
                 if (alpha <= 0) { continue; }
                 if (alpha > 255) { alpha = 255; }
@@ -138,9 +144,8 @@ public class FloatingTextManager {
                 int renderColor = (alpha << 24) | (item.Color & 0xFFFFFF);
                 int fontSize = item.Scale > 1.2 ? 18 : 14;
 
-                // 绘制文本（带阴影描边提升视觉质感）
-                c.DrawText((int)sx + 1, (int)sy + 1, item.Text, (alpha << 24) | 0x000000, fontSize);
-                c.DrawText((int)sx, (int)sy, item.Text, renderColor, fontSize);
+                drawer.DrawText((int)sx + 1, (int)sy + 1, item.Text, (alpha << 24) | 0x000000, fontSize);
+                drawer.DrawText((int)sx, (int)sy, item.Text, renderColor, fontSize);
             }
         }
     }

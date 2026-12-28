@@ -1,11 +1,10 @@
 name = "Zan.Game.Idle"
 namespace_root = "Zan.Game.Idle"
-version = "1.0.0"
-description = "Idle and incremental game systems, offline progression, and production multipliers"
+version = "2.0.0"
+description = "Idle and incremental game systems, offline progression, and production multipliers (GUI-agnostic)"
 author = "Zan Team"
 license = "LicenseRef-Zan-MIT-Custom"
 capabilities = ["File", "Native"]
 
 [dependencies]
 Zan.Game = { version = "^1.0.0", source = "github:joyspinch/zan-game#main" }
-Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
