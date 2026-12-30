@@ -1,0 +1,7 @@
+
+namespace Zan.Game.Idle;
+
+// GUI-agnostic 文本绘制接口（解耦 Zan.Gui，适配任意渲染后端）。
+public interface IFloatingTextDrawer {
+    void DrawText(int x, int y, string text, int argbColor, int fontSize);
+}

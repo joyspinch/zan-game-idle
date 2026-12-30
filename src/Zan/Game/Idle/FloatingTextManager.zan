@@ -3,10 +3,6 @@ using Zan.Game.Core;
 
 namespace Zan.Game.Idle;
 
-// GUI-agnostic 文本绘制接口（解耦 Zan.Gui，适配任意渲染后端）。
-public interface IFloatingTextDrawer {
-    void DrawText(int x, int y, string text, int argbColor, int fontSize);
-}
 
 // 放置游戏/ARPG 高性能飘字管理器（零 GC 对象池）。
 // 支持伤害跳字、暴击金黄放大、金币产出喷涌与经验获取飘字。
